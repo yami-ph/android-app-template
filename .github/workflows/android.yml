@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    name: Typecheck and build debug APK
+    name: Typecheck and build standalone preview APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -43,21 +43,32 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Build debug APK
+      - name: Embed standalone JavaScript bundle and assets
+        run: |
+          mkdir -p android/app/src/main/assets
+          npx expo export:embed \
+            --platform android \
+            --dev false \
+            --entry-file node_modules/expo-router/entry \
+            --bundle-output android/app/src/main/assets/index.android.bundle \
+            --assets-dest android/app/src/main/res
+          test -s android/app/src/main/assets/index.android.bundle
+
+      - name: Build standalone debug APK
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
 
       - name: Prepare artifact
         run: |
           mkdir -p artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/MoonAI-Starter-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/MoonAI-Starter-preview-debug.apk
           cd artifacts
-          zip -q MoonAI-Starter-debug.zip MoonAI-Starter-debug.apk
+          zip -q MoonAI-Starter-preview-debug.zip MoonAI-Starter-preview-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: moonai-android-debug-${{ github.run_number }}
-          path: artifacts/MoonAI-Starter-debug.zip
+          name: moonai-android-preview-${{ github.run_number }}
+          path: artifacts/MoonAI-Starter-preview-debug.zip
           if-no-files-found: error
           retention-days: 14
