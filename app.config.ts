@@ -12,7 +12,6 @@ const config: ExpoConfig = {
   version: process.env.APP_VERSION ?? '1.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
-  newArchEnabled: true,
   android: {
     package: androidPackage,
     versionCode: Number(process.env.ANDROID_VERSION_CODE ?? '1'),
